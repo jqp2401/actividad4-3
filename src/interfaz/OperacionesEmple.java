@@ -134,146 +134,31 @@ public class OperacionesEmple extends JDialog {
 		contentPane.add(panel);
 		
 		//Listeners botones
-		//Accion boton insertar
-		btnInsertar.addActionListener(new ActionListener() {
-			// Insertar un registro a la BD
-			public void actionPerformed(ActionEvent arg0) {
-				int numEmple, numDepar;
-				String nombre, oficio, pobla;
-				double salario;
-				ODB odb=ODBFactory.open(BBDD);
-				
-				try{
-					numEmple=Integer.parseInt(txNumEmple.getText());
-					if(numEmple>0){
-						IQuery query=new CriteriaQuery(Empleado.class, Where.equal("emp_no", numEmple));
-						if(odb.getObjects(query).isEmpty()){
-							if(!txNombre.getText().isEmpty()){
-								if(!txPoblacion.getText().isEmpty()){
-									if(!txOficio.getText().isEmpty()){
-										try{
-											salario=Double.parseDouble(txSalario.getText());
-											if(salario>0){
-												try{
-													numDepar=Integer.parseInt(txNumDepart.getText());
-													query=new CriteriaQuery(Departamento.class, Where.equal("dept_no", numDepar));
-													if(!odb.getObjects(query).isEmpty()){
-														Departamento dep=(Departamento)odb.getObjects(query).getFirst();
-														nombre=txNombre.getText();
-														pobla=txPoblacion.getText();
-														oficio=txOficio.getText();
-														odb.store(new Empleado(numEmple, nombre, pobla, oficio, salario, dep));
-														lblResultado.setText("Empleado insertado correctamente");
-													}
-													else
-														lblResultado.setText("Error, el departamento no existe");
-												}
-												catch(NumberFormatException e){
-													lblResultado.setText("Error, numero de departamento erroneo");
-												}
-											}
-											else
-												lblResultado.setText("Error, el salario debe ser positivo");
-										}
-										catch(NumberFormatException e){
-											lblResultado.setText("Error, salario erroneo");
-										}
-									}
-									else
-										lblResultado.setText("Error, oficio vacio");
-								}
-								else
-									lblResultado.setText("Error, poblacion vacia");
-							}
-							else
-								lblResultado.setText("Error, nombre vacio");
-						}
-						else
-							lblResultado.setText("Error, numero de empleado duplicado");
-					}
-					else
-						lblResultado.setText("Error, numero de empleado no permitido");
-				}catch(NumberFormatException e){
-				lblResultado.setText("Error, numero de empleado incorrecto");
-				}
-				finally{
-					odb.close();
-				}
-			}
-		});
+		btnInsertar.addActionListener(new AccionInsertarEmple());
 		
 		//Accion boton consultar
-		btnConsultar.addActionListener(new ActionListener() {
-			// Consultar un registro de la BD
-			public void actionPerformed(ActionEvent arg0) {
-				int numEmple;
-				ODB odb=ODBFactory.open(BBDD);
-				
-				try{
-					numEmple=Integer.parseInt(txNumEmple.getText());
-					IQuery query=new CriteriaQuery(Empleado.class, Where.equal("emp_no", numEmple));
-					if(!odb.getObjects(query).isEmpty()){
-						Empleado emple=(Empleado)odb.getObjects(query).getFirst();
-						txNombre.setText(emple.getNombre());
-						txPoblacion.setText(emple.getPobla());
-						txOficio.setText(emple.getOficio());
-						txSalario.setText(String.valueOf(emple.getSalario()));
-						if(emple.getDept()!=null)
-							txNumDepart.setText(String.valueOf(emple.getDept().getDept_no()));
-						else
-							txNumDepart.setText("No tiene deparamento asignado");
-						lblResultado.setText("Consulta correcta");
-					}
-					else
-						lblResultado.setText("Error, el empleado no existe");
-				}catch(NumberFormatException e){
-					lblResultado.setText("Error, numero de empleado incorrecto");
-				}
-				finally{
-					odb.close();
-				}
-			}
-		});
+		btnConsultar.addActionListener(new AccionConsultarEmple());
 		
 		//Accion boton borrar
-		btnBorrar.addActionListener(new ActionListener() {
-			 // Borrar registro de la BD
-			public void actionPerformed(ActionEvent arg0) {
-				int numEmple;
-				ODB odb=ODBFactory.open(BBDD);
-				
-				try{
-					numEmple=Integer.parseInt(txNumEmple.getText());
-					IQuery query=new CriteriaQuery(Empleado.class, Where.equal("emp_no", numEmple));
-					if(!odb.getObjects(query).isEmpty()){
-						Empleado emple=(Empleado)odb.getObjects(query).getFirst();
-						odb.delete(emple);
-						lblResultado.setText("Empleado borrado correctamente");
-					}
-					else
-						lblResultado.setText("Error, el empleado no existe");
-				}catch(NumberFormatException e){
-					lblResultado.setText("Error, numero de empleado incorrecto");
-				}
-				finally{
-					odb.close();
-				}
-			}
-		});
+		btnBorrar.addActionListener(new AccionBorrarEmple());
 		
 		//Accion boton modificar
-		btnModificar.addActionListener(new ActionListener() {
-			// Modificar registro de la BD.
-			public void actionPerformed(ActionEvent arg0) {
-				int numEmple, numDepar;
-				double salario;
-				ODB odb=ODBFactory.open(BBDD);
-				
-				try{
-					numEmple=Integer.parseInt(txNumEmple.getText());
+		btnModificar.addActionListener(new AccionModificarEmple());
+	}
+	
+	//Clase anidada para el boton Insertar
+	class AccionInsertarEmple implements ActionListener {
+		public void actionPerformed(ActionEvent arg0) {
+			int numEmple, numDepar;
+			String nombre, oficio, pobla;
+			double salario;
+			ODB odb=ODBFactory.open(BBDD);
+			
+			try{
+				numEmple=Integer.parseInt(txNumEmple.getText());
+				if(numEmple>0){
 					IQuery query=new CriteriaQuery(Empleado.class, Where.equal("emp_no", numEmple));
-					if(!odb.getObjects(query).isEmpty()){
-						Empleado emple=(Empleado)odb.getObjects(query).getFirst();
+					if(odb.getObjects(query).isEmpty()){
 						if(!txNombre.getText().isEmpty()){
 							if(!txPoblacion.getText().isEmpty()){
 								if(!txOficio.getText().isEmpty()){
@@ -285,13 +170,11 @@ public class OperacionesEmple extends JDialog {
 												query=new CriteriaQuery(Departamento.class, Where.equal("dept_no", numDepar));
 												if(!odb.getObjects(query).isEmpty()){
 													Departamento dep=(Departamento)odb.getObjects(query).getFirst();
-													emple.setNombre(txNombre.getText());
-													emple.setPobla(txPoblacion.getText());
-													emple.setOficio(txOficio.getText());
-													emple.setSalario(salario);
-													emple.setDept(dep);
-													odb.store(emple);
-													lblResultado.setText("Empleado modificado correctamente");
+													nombre=txNombre.getText();
+													pobla=txPoblacion.getText();
+													oficio=txOficio.getText();
+													odb.store(new Empleado(numEmple, nombre, pobla, oficio, salario, dep));
+													lblResultado.setText("Empleado insertado correctamente");
 												}
 												else
 													lblResultado.setText("Error, el departamento no existe");
@@ -317,14 +200,138 @@ public class OperacionesEmple extends JDialog {
 							lblResultado.setText("Error, nombre vacio");
 					}
 					else
-						lblResultado.setText("Error, el empleado no existe");
-				}catch(NumberFormatException e){
-				lblResultado.setText("Error, numero de empleado incorrecto");
+						lblResultado.setText("Error, numero de empleado duplicado");
 				}
-				finally{
-					odb.close();
-				}
+				else
+					lblResultado.setText("Error, numero de empleado no permitido");
+			}catch(NumberFormatException e){
+			lblResultado.setText("Error, numero de empleado incorrecto");
 			}
-		});
+			finally{
+				odb.close();
+			}
+		}
+	}
+	
+	//Clase anidada para el boton Consultar
+	class AccionConsultarEmple implements ActionListener {
+		public void actionPerformed(ActionEvent arg0) {
+			int numEmple;
+			ODB odb=ODBFactory.open(BBDD);
+			
+			try{
+				numEmple=Integer.parseInt(txNumEmple.getText());
+				IQuery query=new CriteriaQuery(Empleado.class, Where.equal("emp_no", numEmple));
+				if(!odb.getObjects(query).isEmpty()){
+					Empleado emple=(Empleado)odb.getObjects(query).getFirst();
+					txNombre.setText(emple.getNombre());
+					txPoblacion.setText(emple.getPobla());
+					txOficio.setText(emple.getOficio());
+					txSalario.setText(String.valueOf(emple.getSalario()));
+					if(emple.getDept()!=null)
+						txNumDepart.setText(String.valueOf(emple.getDept().getDept_no()));
+					else
+						txNumDepart.setText("No tiene deparamento asignado");
+					lblResultado.setText("Consulta correcta");
+				}
+				else
+					lblResultado.setText("Error, el empleado no existe");
+			}catch(NumberFormatException e){
+				lblResultado.setText("Error, numero de empleado incorrecto");
+			}
+			finally{
+				odb.close();
+			}
+		}
+	}
+	
+	//Clase anidada para el boton Borrar
+	class AccionBorrarEmple implements ActionListener {
+		public void actionPerformed(ActionEvent arg0) {
+			int numEmple;
+			ODB odb=ODBFactory.open(BBDD);
+			
+			try{
+				numEmple=Integer.parseInt(txNumEmple.getText());
+				IQuery query=new CriteriaQuery(Empleado.class, Where.equal("emp_no", numEmple));
+				if(!odb.getObjects(query).isEmpty()){
+					Empleado emple=(Empleado)odb.getObjects(query).getFirst();
+					odb.delete(emple);
+					lblResultado.setText("Empleado borrado correctamente");
+				}
+				else
+					lblResultado.setText("Error, el empleado no existe");
+			}catch(NumberFormatException e){
+				lblResultado.setText("Error, numero de empleado incorrecto");
+			}
+			finally{
+				odb.close();
+			}
+		}
+	}
+	
+	//Clase anidada para el boton Modificar
+	class AccionModificarEmple implements ActionListener {
+		public void actionPerformed(ActionEvent arg0) {
+			int numEmple, numDepar;
+			double salario;
+			ODB odb=ODBFactory.open(BBDD);
+			
+			try{
+				numEmple=Integer.parseInt(txNumEmple.getText());
+				IQuery query=new CriteriaQuery(Empleado.class, Where.equal("emp_no", numEmple));
+				if(!odb.getObjects(query).isEmpty()){
+					Empleado emple=(Empleado)odb.getObjects(query).getFirst();
+					if(!txNombre.getText().isEmpty()){
+						if(!txPoblacion.getText().isEmpty()){
+							if(!txOficio.getText().isEmpty()){
+								try{
+									salario=Double.parseDouble(txSalario.getText());
+									if(salario>0){
+										try{
+											numDepar=Integer.parseInt(txNumDepart.getText());
+											query=new CriteriaQuery(Departamento.class, Where.equal("dept_no", numDepar));
+											if(!odb.getObjects(query).isEmpty()){
+												Departamento dep=(Departamento)odb.getObjects(query).getFirst();
+												emple.setNombre(txNombre.getText());
+												emple.setPobla(txPoblacion.getText());
+												emple.setOficio(txOficio.getText());
+												emple.setSalario(salario);
+												emple.setDept(dep);
+												odb.store(emple);
+												lblResultado.setText("Empleado modificado correctamente");
+											}
+											else
+												lblResultado.setText("Error, el departamento no existe");
+										}
+										catch(NumberFormatException e){
+											lblResultado.setText("Error, numero de departamento erroneo");
+										}
+									}
+									else
+										lblResultado.setText("Error, el salario debe ser positivo");
+								}
+								catch(NumberFormatException e){
+									lblResultado.setText("Error, salario erroneo");
+								}
+							}
+							else
+								lblResultado.setText("Error, oficio vacio");
+						}
+						else
+							lblResultado.setText("Error, poblacion vacia");
+					}
+					else
+						lblResultado.setText("Error, nombre vacio");
+				}
+				else
+					lblResultado.setText("Error, el empleado no existe");
+			}catch(NumberFormatException e){
+			lblResultado.setText("Error, numero de empleado incorrecto");
+			}
+			finally{
+				odb.close();
+			}
+		}
 	}
 }
