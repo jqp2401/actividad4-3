@@ -1,15 +1,11 @@
 package interfaz;
 
-import java.awt.Color;
-import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
-import javax.swing.JButton;
 import javax.swing.JDialog;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 import logica.Departamento;
@@ -31,11 +27,7 @@ import javax.swing.border.CompoundBorder;
 public class Consultas extends JDialog implements ActionListener  {
 
 	private final JPanel contentPane;
-	private JLabel lblResultado;
-	JButton btnDepar = new JButton("Ver departamentos");
-	JButton btnEmple = new JButton("Ver empleados");
-	JButton btnEstadDepar = new JButton("Estadisticas departamentos");
-	JButton btnEstadEmple = new JButton("Estadisticas empleados");
+	private Etiquetas etiquetas;
 	private static final String BBDD = "Empleados.dat";
 	private ODB odb =null;
 	
@@ -47,27 +39,7 @@ public class Consultas extends JDialog implements ActionListener  {
 		setContentPane(contentPane);
 		contentPane.setLayout(null);
 		
-		JLabel label_1 = new JLabel("CONSULTAS A LA BBDD");
-		label_1.setForeground(Color.BLUE);
-		label_1.setFont(new Font("Sylfaen", Font.BOLD, 15));
-		label_1.setBounds(112, 24, 217, 32);
-		contentPane.add(label_1);
-		
-	
-		btnDepar.setBounds(111, 92, 218, 23);
-		contentPane.add(btnDepar);
-		
-
-		btnEmple.setBounds(111, 128, 218, 23);
-		contentPane.add(btnEmple);
-		
-	
-		btnEstadDepar.setBounds(111, 164, 218, 23);
-		contentPane.add(btnEstadDepar);
-		
-	
-		btnEstadEmple.setBounds(111, 200, 218, 23);
-		contentPane.add(btnEstadEmple);
+		etiquetas = new Etiquetas(contentPane);
 		
 		JPanel panel = new JPanel();
 		panel.setBorder(new CompoundBorder());
@@ -75,17 +47,10 @@ public class Consultas extends JDialog implements ActionListener  {
 		panel.setBounds(60, 67, 314, 181);
 		contentPane.add(panel);
 		
-		lblResultado = new JLabel("---------------------------------------------------------------------");
-		lblResultado.setForeground(Color.RED);
-		lblResultado.setFont(new Font("Dialog", Font.BOLD, 14));
-		lblResultado.setBounds(44, 272, 345, 14);
-		contentPane.add(lblResultado);
-		
-		
-		btnDepar.addActionListener(this);
-		btnEmple.addActionListener(this);
-		btnEstadDepar.addActionListener(this);
-		btnEstadEmple.addActionListener(this);
+		etiquetas.btnDepar.addActionListener(this);
+		etiquetas.btnEmple.addActionListener(this);
+		etiquetas.btnEstadDepar.addActionListener(this);
+		etiquetas.btnEstadEmple.addActionListener(this);
 	
 	}	
 
@@ -94,13 +59,13 @@ public void actionPerformed(ActionEvent e)
 	
 	odb = ODBFactory.open(BBDD);
 	
-    if (e.getSource() == btnDepar) { lblResultado.setText(consuldepart(0, 0));  	}
+    if (e.getSource() == etiquetas.btnDepar) { etiquetas.etiquetas.lblResultado.setText(consuldepart(0, 0));  	}
 	
-	if (e.getSource() == btnEmple) { consulemple();  	}
+	if (e.getSource() == etiquetas.btnEmple) { consulemple();  	}
 	
-	if (e.getSource() == btnEstadDepar) { estadisdepart();  	}
+	if (e.getSource() == etiquetas.btnEstadDepar) { estadisdepart();  	}
 	
-	if (e.getSource() == btnEstadEmple) { estadisemple();  	}
+	if (e.getSource() == etiquetas.btnEstadEmple) { estadisemple();  	}
 	
 }		
 	
@@ -135,13 +100,12 @@ public String consuldepart(int filtro1, int filtro2) {
 							
 							System.out.println(salida);
 						}
-						resultado = "Hay "+cont+" departamentos");
+						resultado = "Hay "+cont+" departamentos";
 					}
 				}
 				else{
-					String error = "No existen datos de departamentos";
-					System.out.println(error);
-					resultado = error;
+					resultado = "No existen datos de departamentos";
+					System.out.println(resultado);
 				}
 				System.out.println("-----------------------------------------------------------------------------");
 				odb.close();
@@ -171,16 +135,15 @@ public void consulemple() {
 							salida+=String.format("%30s", "No tiene departamento asociado");
 						System.out.println(salida);
 					}
-					resultado = "Hay "+cont+" empleados");
+					etiquetas.lblResultado.setText("Hay "+cont+" empleados");
 				}
 				else{
 					String error = "No existen datos de empleados";
 					System.out.println(error);
-					resultado = error;
+					etiquetas.lblResultado.setText(error);
 				}
 				System.out.println("-------------------------------------------------------------------------------------------------------\n");
 				odb.close();
-				return resultado;
 			}
 //////////////////////////////////
 //Estadisticas departamentos
@@ -212,17 +175,16 @@ public void estadisdepart() {
 				if(nombre!=null) {
 					System.out.println("El departamento con mas empleados es: "+nombre+" con "+max+" empleados");
 					System.out.println("El departamento con mas media de salario es: "+nombreSal+" con "+maxSal+"�");
-					lblResultado.setText("Estadisticas de departamentos mostradas");
+					etiquetas.lblResultado.setText("Estadisticas de departamentos mostradas");
 				}
 				else{
 					String error = "No hay estadisticas de departamentos";
 					System.out.println(error);
-					resultado = error;
+					etiquetas.lblResultado.setText(error);
 				}
 				
 				System.out.println("-----------------------------------------------\n");
 				odb.close();
-				return resultado;
 			}
 /////////////////////////////////////////////////////////
 		
@@ -252,16 +214,15 @@ public void estadisdepart() {
 						String datos=String.format("%15s  %10s", o3.getByIndex(1), o3.getByIndex(0));
 						System.out.println(datos);
 					}
-					lblResultado.setText("Estadisticas de empleados mostradas");
+					etiquetas.lblResultado.setText("Estadisticas de empleados mostradas");
 				}
 				else{
 					String error = "No hay empleados";
 					System.out.println(error);
-					resultado = error;
+					etiquetas.lblResultado.setText(error);
 				}
 				System.out.println("---------------------------\n");
 				odb.close();
-				return resultado;
 			}
 ////////////////////////////////////////
 }
