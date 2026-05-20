@@ -36,6 +36,7 @@ public class Consultas extends JDialog implements ActionListener  {
 	JButton btnEmple = new JButton("Ver empleados");
 	JButton btnEstadDepar = new JButton("Estadisticas departamentos");
 	JButton btnEstadEmple = new JButton("Estadisticas empleados");
+	private static final String BBDD = "Empleados.dat";
 	private ODB odb =null;
 	
 	public Consultas() {
@@ -91,7 +92,6 @@ public class Consultas extends JDialog implements ActionListener  {
 public void actionPerformed(ActionEvent e) 
 {   
 	
-	String BBDD="Empleados.dat";
 	odb = ODBFactory.open(BBDD);
 	
     if (e.getSource() == btnDepar) { consuldepart();  	}
