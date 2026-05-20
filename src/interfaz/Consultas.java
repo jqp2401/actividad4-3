@@ -94,7 +94,7 @@ public void actionPerformed(ActionEvent e)
 	
 	odb = ODBFactory.open(BBDD);
 	
-    if (e.getSource() == btnDepar) { consuldepart();  	}
+    if (e.getSource() == btnDepar) { lblResultado.setText(consuldepart(0, 0));  	}
 	
 	if (e.getSource() == btnEmple) { consulemple();  	}
 	
@@ -106,7 +106,8 @@ public void actionPerformed(ActionEvent e)
 	
 /////////////////////////////////////////////////////////////////
 
-public void consuldepart() {
+public String consuldepart(int filtro1, int filtro2) {
+				String resultado = "";
 				IQuery query=new CriteriaQuery(Departamento.class);
 				query.orderByAsc("dept_no");
 				Objects<Departamento> depar=odb.getObjects(query);
@@ -134,16 +135,17 @@ public void consuldepart() {
 							
 							System.out.println(salida);
 						}
-						lblResultado.setText("Hay "+cont+" departamentos");
+						resultado = "Hay "+cont+" departamentos");
 					}
 				}
 				else{
 					String error = "No existen datos de departamentos";
 					System.out.println(error);
-					lblResultado.setText(error);
+					resultado = error;
 				}
 				System.out.println("-----------------------------------------------------------------------------");
 				odb.close();
+				return resultado;
 			}
 ///////////////////////////////////////////////////////////////
 public void consulemple() {		
@@ -169,15 +171,16 @@ public void consulemple() {
 							salida+=String.format("%30s", "No tiene departamento asociado");
 						System.out.println(salida);
 					}
-					lblResultado.setText("Hay "+cont+" empleados");
+					resultado = "Hay "+cont+" empleados");
 				}
 				else{
 					String error = "No existen datos de empleados";
 					System.out.println(error);
-					lblResultado.setText(error);
+					resultado = error;
 				}
 				System.out.println("-------------------------------------------------------------------------------------------------------\n");
 				odb.close();
+				return resultado;
 			}
 //////////////////////////////////
 //Estadisticas departamentos
@@ -214,11 +217,12 @@ public void estadisdepart() {
 				else{
 					String error = "No hay estadisticas de departamentos";
 					System.out.println(error);
-					lblResultado.setText(error);
+					resultado = error;
 				}
 				
 				System.out.println("-----------------------------------------------\n");
 				odb.close();
+				return resultado;
 			}
 /////////////////////////////////////////////////////////
 		
@@ -253,10 +257,11 @@ public void estadisdepart() {
 				else{
 					String error = "No hay empleados";
 					System.out.println(error);
-					lblResultado.setText(error);
+					resultado = error;
 				}
 				System.out.println("---------------------------\n");
 				odb.close();
+				return resultado;
 			}
 ////////////////////////////////////////
 }
